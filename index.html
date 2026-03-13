@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Measure Quest - Unit Converter</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Custom Icon Component to work with Lucide CDN in browser
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const [svg, setSvg] = useState("");
+            useEffect(() => {
+                if (window.lucide) {
+                    const iconSvg = window.lucide.createIcons();
+                }
+            }, []);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const App = () => {
+            const [stage, setStage] = useState('menu'); 
+            const [currentLevel, setCurrentLevel] = useState(0);
+            const [score, setScore] = useState(0);
+            const [feedback, setFeedback] = useState(null);
+            const [userInput, setUserInput] = useState('');
+
+            const levels = [
+                {
+                    title: "The Tiny Ant (mm to cm)",
+                    unitFrom: "mm", unitTo: "cm",
+                    fact: "10 millimeters (mm) fit into 1 centimeter (cm).",
+                    icon: "🐜", question: "An ant is 20mm long. How many cm is that?",
+                    answer: 2
+                },
+                {
+                    title: "The School Ruler (cm to m)",
+                    unitFrom: "cm", unitTo: "m",
+                    fact: "100 centimeters (cm) make 1 whole meter (m).",
+                    icon: "📏", question: "Your desk is 150cm wide. How many meters (m) is that?",
+                    answer: 1.5
+                },
+                {
+                    title: "The Giant Leap (mm to m)",
+                    unitFrom: "mm", unitTo: "m",
+                    fact: "There are 1,000 millimeters in 1 meter!",
+                    icon: "🏃", question: "A jump is 3000mm. How many meters (m) is that?",
+                    answer: 3
+                },
+                {
+                    title: "The Square Garden (Area)",
+                    unitFrom: "m x m", unitTo: "Sqm",
+                    fact: "When you multiply meters by meters, you get Square Meters (Sqm)!",
+                    icon: "🏡", question: "A rug is 2m long and 3m wide. What is the area in Sqm?",
+                    answer: 6
+                },
+                {
+                    title: "Mixed Magic (cm to Sqm)",
+                    unitFrom: "cm x m", unitTo: "Sqm",
+                    fact: "To get Sqm, it's easiest to convert everything to meters first!",
+                    icon: "✨", question: "A table is 200cm long and 1m wide. Multiply them to find the area in Sqm.",
+                    answer: 2
+                }
+            ];
+
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [stage, feedback]);
+
+            const handleStart = () => {
+                setStage('lesson');
+                setCurrentLevel(0);
+                setScore(0);
+            };
+
+            const checkAnswer = () => {
+                const numericAnswer = parseFloat(userInput);
+                if (numericAnswer === levels[currentLevel].answer) {
+                    setFeedback({ type: 'success', message: "Correct! You're a Measurement Master!" });
+                    setScore(score + 10);
+                } else {
+                    setFeedback({ type: 'error', message: `Not quite. Hint: ${levels[currentLevel].fact}` });
+                }
+            };
+
+            const nextLevel = () => {
+                setFeedback(null);
+                setUserInput('');
+                if (currentLevel < levels.length - 1) {
+                    setCurrentLevel(currentLevel + 1);
+                    setStage('lesson');
+                } else {
+                    setStage('result');
+                }
+            };
+
+            const renderProgress = () => (
+                <div className="flex gap-1 mb-6">
+                    {levels.map((_, i) => (
+                        <div key={i} className={`h-2 flex-1 rounded-full ${i <= currentLevel ? 'bg-indigo-500' : 'bg-gray-200'}`} />
+                    ))}
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+                        <div className="bg-indigo-600 p-6 text-white text-center relative">
+                            <h1 className="text-2xl font-bold">Measure Quest</h1>
+                            <p className="text-indigo-100 text-sm">Unit Conversion Fun</p>
+                            {stage !== 'menu' && (
+                                <div className="absolute top-6 right-6 bg-indigo-500 px-3 py-1 rounded-full text-xs font-bold">
+                                    Score: {score}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="p-8">
+                            {stage === 'menu' && (
+                                <div className="text-center space-y-6">
+                                    <div className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto">
+                                        <i data-lucide="ruler" class="text-indigo-600 w-10 h-10"></i>
+                                    </div>
+                                    <h2 className="text-xl font-bold">Ready to master mm, cm, m & Sqm?</h2>
+                                    <p className="text-slate-500 italic text-sm">"Goal: Always convert to meters for area!"</p>
+                                    <button onClick={handleStart} className="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+                                        Start Learning
+                                    </button>
+                                </div>
+                            )}
+
+                            {stage === 'lesson' && (
+                                <div className="space-y-6">
+                                    {renderProgress()}
+                                    <div className="text-5xl text-center">{levels[currentLevel].icon}</div>
+                                    <h2 className="text-xl font-bold text-center">{levels[currentLevel].title}</h2>
+                                    <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl text-sm font-medium text-amber-900">
+                                        {levels[currentLevel].fact}
+                                    </div>
+                                    <button onClick={() => setStage('quiz')} className="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl">
+                                        Try a Challenge
+                                    </button>
+                                </div>
+                            )}
+
+                            {stage === 'quiz' && (
+                                <div className="space-y-6">
+                                    {renderProgress()}
+                                    <p className="text-lg font-bold">{levels[currentLevel].question}</p>
+                                    <div className="relative">
+                                        <input 
+                                            type="number" 
+                                            value={userInput}
+                                            onChange={(e) => setUserInput(e.target.value)}
+                                            className="w-full bg-slate-100 rounded-2xl p-4 text-xl font-bold outline-none border-2 border-transparent focus:border-indigo-500"
+                                            placeholder="Enter value..."
+                                        />
+                                        <span className="absolute right-4 top-4 font-bold text-slate-400">{levels[currentLevel].unitTo}</span>
+                                    </div>
+                                    {feedback ? (
+                                        <div className={`p-4 rounded-2xl text-center font-bold ${feedback.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                            {feedback.message}
+                                        </div>
+                                    ) : (
+                                        <button onClick={checkAnswer} disabled={!userInput} className="w-full bg-slate-800 text-white font-bold py-4 rounded-2xl disabled:opacity-50">
+                                            Check Answer
+                                        </button>
+                                    )}
+                                    {feedback?.type === 'success' && (
+                                        <button onClick={nextLevel} className="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl">
+                                            Next Level
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {stage === 'result' && (
+                                <div className="text-center space-y-6">
+                                    <div className="text-6xl">🏆</div>
+                                    <h2 className="text-2xl font-black">Quest Complete!</h2>
+                                    <div className="bg-indigo-50 rounded-2xl p-6">
+                                        <p className="text-4xl font-black text-indigo-600">{score} pts</p>
+                                    </div>
+                                    <button onClick={handleStart} className="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl">
+                                        Play Again
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
